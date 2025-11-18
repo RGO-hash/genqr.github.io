@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Contactos con QR</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --background: #f8f9fa;
+            --surface: #ffffff;
+            --text: #212529;
+            --text-light: #6c757d;
+            --border: #dee2e6;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+        }
+
+        [data-theme="dark"] {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --background: #1a1a2e;
+            --surface: #16213e;
+            --text: #e2e2e2;
+            --text-light: #a0a0a0;
+            --border: #2d3748;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 20px;
+            padding: 8px 15px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-container, .contacts-container, .qr-container {
+            background-color: var(--surface);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: var(--text);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background-color: var(--surface);
+            color: var(--text);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 20%, transparent);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary {
+            background-color: var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background-color: color-mix(in srgb, var(--border) 80%, black);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: color-mix(in srgb, var(--success) 80%, black);
+        }
+
+        .btn-danger {
+            background-color: var(--error);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: color-mix(in srgb, var(--error) 80%, black);
+        }
+
+        .btn-accent {
+            background-color: var(--accent);
+            color: var(--text);
+        }
+
+        .btn-accent:hover {
+            background-color: color-mix(in srgb, var(--accent) 80%, black);
+        }
+
+        .contacts-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .contact-card {
+            background-color: color-mix(in srgb, var(--background) 50%, transparent);
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary);
+            transition: transform 0.2s;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .contact-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .contact-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .contact-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .contact-details {
+            color: var(--text-light);
+        }
+
+        .qr-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        #qrcode {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            min-height: 256px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #qrcode canvas, #qrcode img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .qr-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-light);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .instructions {
+            background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+            border-radius: var(--radius);
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background-color: color-mix(in srgb, var(--success) 20%, transparent);
+            color: var(--text);
+            border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
+        }
+
+        .alert-error {
+            background-color: color-mix(in srgb, var(--error) 20%, transparent);
+            color: var(--text);
+            border: 1px solid color-mix(in srgb, var(--error) 40%, transparent);
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .contact-actions {
+                flex-direction: column;
+            }
+            
+            .qr-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Formulario de Contactos con Código QR</h1>
+            <p>Guarda contactos y genera códigos QR para compartirlos</p>
+            <button class="theme-toggle" id="themeToggle">
+                <span id="themeIcon">🌙</span> <span id="themeText">Modo Oscuro</span>
+            </button>
+        </header>
+
+        <div class="content">
+            <div class="left-column">
+                <div class="form-container">
+                    <h2>Nuevo Contacto</h2>
+                    <form id="contactForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="firstName">Nombre:</label>
+                                <input type="text" id="firstName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="lastName">Apellido:</label>
+                                <input type="text" id="lastName" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="company">Empresa:</label>
+                            <input type="text" id="company">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">Teléfono:</label>
+                            <input type="tel" id="phone" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Correo electrónico:</label>
+                            <input type="email" id="email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="address">Dirección:</label>
+                            <textarea id="address" rows="2"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="notes">Notas:</label>
+                            <textarea id="notes" rows="2"></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <button type="button" class="btn btn-secondary" id="btnClear">Limpiar</button>
+                            <button type="submit" class="btn btn-primary" id="btnSave">Guardar Contacto</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="contacts-container">
+                    <h2>Contactos Guardados</h2>
+                    <div class="contacts-list" id="contactsList">
+                        <!-- Los contactos se mostrarán aquí -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-column">
+                <div class="qr-container">
+                    <h2>Generador de Código QR</h2>
+                    <div id="qrPlaceholder" class="empty-state">
+                        <i>📇</i>
+                        <p>Selecciona un contacto para generar su código QR</p>
+                    </div>
+                    <div id="qrDisplay" class="qr-display" style="display: none;">
+                        <div id="qrcode"></div>
+                        <p id="qrContactName" style="font-weight: bold; margin-bottom: 10px;"></p>
+                        <div class="qr-actions">
+                            <button class="btn btn-accent" id="btnDownloadQR">Descargar QR</button>
+                            <button class="btn btn-secondary" id="btnShareQR">Compartir</button>
+                        </div>
+                    </div>
+                    
+                    <div class="instructions">
+                        <h3>¿Cómo usar el código QR?</h3>
+                        <ol>
+                            <li>Genera el código QR para un contacto</li>
+                            <li>Escanea el código con la cámara de tu teléfono</li>
+                            <li>Tu teléfono reconocerá la información de contacto</li>
+                            <li>Selecciona "Añadir a contactos" para guardarlo</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let contacts = [];
+        let currentContactId = null;
+        let isDarkMode = false;
+        let currentQRCode = null;
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            loadContacts();
+        });
+
+        function initializeApp() {
+            // Configurar eventos del formulario
+            document.getElementById('contactForm').addEventListener('submit', saveContact);
+            document.getElementById('btnClear').addEventListener('click', clearForm);
+            
+            // Configurar eventos del tema
+            document.getElementById('themeToggle').addEventListener('click', toggleDarkMode);
+            
+            // Cargar tema guardado
+            loadTheme();
+        }
+
+        // Funciones para el tema
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            
+            if (isDarkMode) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.getElementById('themeIcon').textContent = '☀️';
+                document.getElementById('themeText').textContent = 'Modo Claro';
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                document.getElementById('themeIcon').textContent = '🌙';
+                document.getElementById('themeText').textContent = 'Modo Oscuro';
+            }
+            
+            // Guardar preferencia
+            localStorage.setItem('darkMode', isDarkMode);
+        }
+
+        function loadTheme() {
+            const savedDarkMode = localStorage.getItem('darkMode') === 'true';
+            if (savedDarkMode) {
+                isDarkMode = true;
+                toggleDarkMode();
+            }
+        }
+
+        // Guardar contacto
+        function saveContact(e) {
+            e.preventDefault();
+            
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const company = document.getElementById('company').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const notes = document.getElementById('notes').value.trim();
+            
+            // Validar campos obligatorios
+            if (!firstName || !lastName || !phone || !email) {
+                showAlert('Por favor, complete todos los campos obligatorios', 'error');
+                return;
+            }
+            
+            // Crear objeto de contacto
+            const contact = {
+                id: Date.now(), // ID único basado en timestamp
+                firstName,
+                lastName,
+                company,
+                phone,
+                email,
+                address,
+                notes,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Agregar a la lista de contactos
+            contacts.push(contact);
+            
+            // Guardar en localStorage
+            saveContactsToStorage();
+            
+            // Recargar lista de contactos
+            loadContacts();
+            
+            // Limpiar formulario
+            clearForm();
+            
+            // Mostrar mensaje de éxito
+            showAlert('Contacto guardado correctamente', 'success');
+        }
+
+        // Cargar contactos desde localStorage
+        function loadContacts() {
+            const savedContacts = localStorage.getItem('contacts');
+            if (savedContacts) {
+                contacts = JSON.parse(savedContacts);
+            }
+            
+            renderContacts();
+        }
+
+        // Guardar contactos en localStorage
+        function saveContactsToStorage() {
+            localStorage.setItem('contacts', JSON.stringify(contacts));
+        }
+
+        // Renderizar lista de contactos
+        function renderContacts() {
+            const container = document.getElementById('contactsList');
+            
+            if (contacts.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i>👤</i>
+                        <p>No hay contactos guardados</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            contacts.forEach(contact => {
+                const card = document.createElement('div');
+                card.className = 'contact-card';
+                card.innerHTML = `
+                    <div class="contact-header">
+                        <div class="contact-name">${contact.firstName} ${contact.lastName}</div>
+                        <div class="contact-actions">
+                            <button class="btn btn-primary btn-sm" onclick="generateQR(${contact.id})">QR</button>
+                            <button class="btn btn-secondary btn-sm" onclick="editContact(${contact.id})">Editar</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteContact(${contact.id})">Eliminar</button>
+                        </div>
+                    </div>
+                    <div class="contact-details">
+                        <div><strong>Teléfono:</strong> ${contact.phone}</div>
+                        <div><strong>Email:</strong> ${contact.email}</div>
+                        ${contact.company ? `<div><strong>Empresa:</strong> ${contact.company}</div>` : ''}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Generar código QR para un contacto
+        function generateQR(contactId) {
+            const contact = contacts.find(c => c.id === contactId);
+            if (!contact) return;
+            
+            currentContactId = contactId;
+            
+            // Crear vCard (formato estándar para contactos)
+            const vCard = createVCard(contact);
+            
+            // Generar QR
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            
+            // Usar la librería QRCode para generar el código QR
+            if (currentQRCode) {
+                currentQRCode.clear();
+            }
+            
+            currentQRCode = new QRCode(qrContainer, {
+                text: vCard,
+                width: 256,
+                height: 256,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            // Mostrar área de QR
+            document.getElementById('qrPlaceholder').style.display = 'none';
+            document.getElementById('qrDisplay').style.display = 'flex';
+            document.getElementById('qrContactName').textContent = `${contact.firstName} ${contact.lastName}`;
+            
+            // Configurar botones de acción
+            document.getElementById('btnDownloadQR').onclick = () => downloadQR(contact);
+            document.getElementById('btnShareQR').onclick = () => shareQR(contact);
+        }
+
+        // Crear vCard (formato estándar para contactos)
+        function createVCard(contact) {
+            // Formato vCard 3.0
+            let vCard = 'BEGIN:VCARD\n';
+            vCard += 'VERSION:3.0\n';
+            vCard += `FN:${contact.firstName} ${contact.lastName}\n`;
+            vCard += `N:${contact.lastName};${contact.firstName};;;\n`;
+            
+            if (contact.company) {
+                vCard += `ORG:${contact.company}\n`;
+            }
+            
+            vCard += `TEL:${contact.phone}\n`;
+            vCard += `EMAIL:${contact.email}\n`;
+            
+            if (contact.address) {
+                vCard += `ADR:;;${contact.address};;;\n`;
+            }
+            
+            if (contact.notes) {
+                vCard += `NOTE:${contact.notes}\n`;
+            }
+            
+            vCard += 'END:VCARD';
+            
+            return vCard;
+        }
+
+        // Descargar código QR
+        function downloadQR(contact) {
+            const qrContainer = document.getElementById('qrcode');
+            const canvas = qrContainer.querySelector('canvas');
+            
+            if (!canvas) {
+                showAlert('No se pudo generar el código QR para descargar', 'error');
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.download = `QR_${contact.firstName}_${contact.lastName}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // Compartir código QR
+        function shareQR(contact) {
+            const qrContainer = document.getElementById('qrcode');
+            const canvas = qrContainer.querySelector('canvas');
+            
+            if (!canvas) {
+                showAlert('No se pudo generar el código QR para compartir', 'error');
+                return;
+            }
+            
+            canvas.toBlob(function(blob) {
+                if (navigator.share && navigator.canShare) {
+                    const file = new File([blob], `QR_${contact.firstName}_${contact.lastName}.png`, { type: 'image/png' });
+                    
+                    if (navigator.canShare({ files: [file] })) {
+                        navigator.share({
+                            title: `Contacto: ${contact.firstName} ${contact.lastName}`,
+                            text: `Compartir código QR de contacto`,
+                            files: [file]
+                        })
+                        .catch(error => {
+                            console.log('Error al compartir:', error);
+                            downloadQR(contact); // Fallback: descargar
+                        });
+                    } else {
+                        // Fallback: descargar
+                        downloadQR(contact);
+                    }
+                } else {
+                    // Fallback: descargar
+                    downloadQR(contact);
+                }
+            });
+        }
+
+        // Editar contacto
+        function editContact(contactId) {
+            const contact = contacts.find(c => c.id === contactId);
+            if (!contact) return;
+            
+            // Llenar formulario con datos del contacto
+            document.getElementById('firstName').value = contact.firstName;
+            document.getElementById('lastName').value = contact.lastName;
+            document.getElementById('company').value = contact.company || '';
+            document.getElementById('phone').value = contact.phone;
+            document.getElementById('email').value = contact.email;
+            document.getElementById('address').value = contact.address || '';
+            document.getElementById('notes').value = contact.notes || '';
+            
+            // Eliminar contacto para reemplazarlo
+            deleteContact(contactId, false);
+            
+            // Desplazar hacia el formulario
+            document.getElementById('contactForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Eliminar contacto
+        function deleteContact(contactId, showAlert = true) {
+            if (!confirm('¿Está seguro de que desea eliminar este contacto?')) {
+                return;
+            }
+            
+            contacts = contacts.filter(c => c.id !== contactId);
+            saveContactsToStorage();
+            loadContacts();
+            
+            // Si se eliminó el contacto actual del QR, ocultar QR
+            if (currentContactId === contactId) {
+                document.getElementById('qrPlaceholder').style.display = 'block';
+                document.getElementById('qrDisplay').style.display = 'none';
+                currentContactId = null;
+            }
+            
+            if (showAlert) {
+                showAlert('Contacto eliminado correctamente', 'success');
+            }
+        }
+
+        // Limpiar formulario
+        function clearForm() {
+            document.getElementById('contactForm').reset();
+        }
+
+        // Mostrar alerta
+        function showAlert(message, type) {
+            // Eliminar alertas anteriores
+            const existingAlerts = document.querySelectorAll('.alert');
+            existingAlerts.forEach(alert => alert.remove());
+            
+            // Crear nueva alerta
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            // Insertar después del header
+            document.querySelector('header').after(alert);
+            
+            // Eliminar después de 3 segundos
+            setTimeout(() => {
+                alert.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
